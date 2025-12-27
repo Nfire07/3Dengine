@@ -1,24 +1,210 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engine Showcase</title>
+    <title>3D OBJ Viewer</title>
     <style>
-        html,body{
-            min-height: 100vh;
+        :root {
+            --bg: #cacaca;
+            --fg: #111111;
+        }
+
+        @media(prefers-color-scheme: dark) {
+            :root {
+                --bg: #212121;
+                --fg: #fefefe;
+            }
+        }
+
+        body {
             margin: 0;
             padding: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            display: flex;
+            overflow: hidden;
+        }
+
+        aside {
+            position: fixed;
+            width: 280px;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            background-color: rgba(65, 65, 65, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        aside > div {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        aside label {
+            font-weight: 600;
+            display: block;
+        }
+
+        aside input[type="file"] {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .input-group label {
+            font-weight: 400;
+            margin: 0;
+            min-width: 20px;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="number"] {
+            flex: 1;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--fg);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 13px;
+        }
+
+        nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        nav li {
+            margin: 8px 0;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        #scale,
+        #translate,
+        #rotate {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        main {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #212121;
-            color: #fefefe;
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        canvas {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
         }
     </style>
 </head>
+
 <body>
-    <canvas id="canvas"></canvas>
+    <aside>
+        <div>
+            <label for="objFile">Load OBJ:</label>
+            <input type="file" id="objFile" accept=".obj">
+        </div>
+
+        <nav id="controls">
+            <li><strong>[Right Click + Drag]</strong>: ROTATE CAM</li>
+            <li><strong>[Left Click + Drag]</strong>: ROTATE OBJ</li>
+            <li><strong>[WHEEL]</strong>: ZOOM</li>
+            <li><strong>[Q]</strong>: UP</li>
+            <li><strong>[E]</strong>: DOWN</li>
+            <li><strong>[W]</strong>: FORWARD</li>
+            <li><strong>[S]</strong>: BACKWARD</li>
+            <li><strong>[A]</strong>: LEFT</li>
+            <li><strong>[D]</strong>: RIGHT</li>
+            <li><strong>[R]</strong>: RESET</li>
+        </nav>
+
+        <div>
+            <div class="section-title">Scale OBJ</div>
+            <div id="scale">
+                <div class="input-group">
+                    <label for="scaleX">X</label>
+                    <input type="number" step="0.1" value="1" id="scaleX">
+                </div>
+                <div class="input-group">
+                    <label for="scaleY">Y</label>
+                    <input type="number" step="0.1" value="1" id="scaleY">
+                </div>
+                <div class="input-group">
+                    <label for="scaleZ">Z</label>
+                    <input type="number" step="0.1" value="1" id="scaleZ">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">Translate OBJ</div>
+            <div id="translate">
+                <div class="input-group">
+                    <label for="translateX">X</label>
+                    <input type="number" step="0.1" value="0" id="translateX">
+                </div>
+                <div class="input-group">
+                    <label for="translateY">Y</label>
+                    <input type="number" step="0.1" value="0" id="translateY">
+                </div>
+                <div class="input-group">
+                    <label for="translateZ">Z</label>
+                    <input type="number" step="0.1" value="0" id="translateZ">
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">Rotate OBJ (degrees)</div>
+            <div id="rotate">
+                <div class="input-group">
+                    <label for="rotateX">X</label>
+                    <input type="number" step="1" min="0" max="360" value="0" id="rotateX">
+                </div>
+                <div class="input-group">
+                    <label for="rotateY">Y</label>
+                    <input type="number" step="1" min="0" max="360" value="0" id="rotateY">
+                </div>
+                <div class="input-group">
+                    <label for="rotateZ">Z</label>
+                    <input type="number" step="1" min="0" max="360" value="0" id="rotateZ">
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <canvas id="canvas"></canvas>
+    </main>
+
     <script src="engine.js"></script>
 </body>
+
 </html>

@@ -1,0 +1,47 @@
+# Poliedro complesso ottagonale (prisma + piramide)
+
+# Vertici base (y=0)
+v  1.0 0.0 0.0
+v  0.707 0.0 0.707
+v  0.0 0.0 1.0
+v -0.707 0.0 0.707
+v -1.0 0.0 0.0
+v -0.707 0.0 -0.707
+v  0.0 0.0 -1.0
+v  0.707 0.0 -0.707
+
+# Vertici prisma (y=0.5)
+v  0.8 0.5 0.0
+v  0.565 0.5 0.565
+v  0.0 0.5 0.8
+v -0.565 0.5 0.565
+v -0.8 0.5 0.0
+v -0.565 0.5 -0.565
+v  0.0 0.5 -0.8
+v  0.565 0.5 -0.565
+
+# Vertice piramide (apice)
+v  0.0 1.2 0.0
+
+# Base del prisma
+f 1 2 3 4 5 6 7 8
+
+# Facce laterali prisma
+f 1 2 10 9
+f 2 3 11 10
+f 3 4 12 11
+f 4 5 13 12
+f 5 6 14 13
+f 6 7 15 14
+f 7 8 16 15
+f 8 1 9 16
+
+# Facce piramidali
+f 9 10 17
+f 10 11 17
+f 11 12 17
+f 12 13 17
+f 13 14 17
+f 14 15 17
+f 15 16 17
+f 16 9 17
