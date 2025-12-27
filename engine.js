@@ -485,15 +485,10 @@ function loop() {
     
     camera.update();
 
-    // Disegna il piano di riferimento
     drawPlane(10, 20, "#404040", 0.5);
     
-    // Disegna assi di riferimento (opzionale)
-    // Asse X (rosso)
     drawAxisLine({ x: -5, y: 0, z: 0 }, { x: 5, y: 0, z: 0 }, "#ff0000", 2);
-    // Asse Y (verde)
     drawAxisLine({ x: 0, y: -5, z: 0 }, { x: 0, y: 5, z: 0 }, "#00ff00", 2);
-    // Asse Z (blu)
     drawAxisLine({ x: 0, y: 0, z: -5 }, { x: 0, y: 0, z: 5 }, "#0000ff", 2);
 
     const transformed = [];
